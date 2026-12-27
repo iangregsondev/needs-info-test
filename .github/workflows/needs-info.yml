@@ -70,7 +70,7 @@ jobs:
       - name: Remove needs-* labels from closed issues
         if: ${{ !cancelled() }}
         run: |
-          failed=0; gh() { if [ "$1 $3" = "issue 11" ]; then echo "made to fail"; return 1; fi; command gh "$@"; }
+          failed=0
           for label in needs-info needs-triage; do
             numbers=$(gh api --paginate "repos/$GH_REPO/issues?state=closed&labels=$label" --jq '.[] | select(.pull_request | not) | .number')
             for number in $numbers; do
