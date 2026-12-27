@@ -1,0 +1,17 @@
+name: Bot comment
+on:
+  workflow_dispatch:
+    inputs:
+      numbers:
+        required: true
+permissions:
+  issues: write
+jobs:
+  comment:
+    runs-on: ubuntu-latest
+    steps:
+      - run: for n in $NUMBERS; do gh issue comment "$n" --body "A bot's comment."; done
+        env:
+          NUMBERS: ${{ inputs.numbers }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
