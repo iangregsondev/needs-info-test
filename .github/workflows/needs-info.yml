@@ -40,7 +40,7 @@ jobs:
         id: guide
         continue-on-error: true
         run: |
-          url=$(gh api "repos/$GH_REPO/community/no-such-page" --jq '.files.contributing.html_url // empty')
+          url=$(gh api "repos/$GH_REPO/community/profile" --jq '.files.contributing.html_url // empty')
           echo "url=$url" >> "$GITHUB_OUTPUT"
 
       - name: Handle replies and close quiet issues
@@ -50,7 +50,7 @@ jobs:
           stale-issue-label: needs-info
           # Never add the label. People do that when they ask a question.
           days-before-issue-stale: -1
-          days-before-issue-close: 0
+          days-before-issue-close: 14
           remove-issue-stale-when-updated: true
           labels-to-add-when-unstale: needs-triage
           close-issue-reason: not_planned
@@ -70,9 +70,11 @@ jobs:
       - name: Remove needs-* labels from closed issues
         if: ${{ !cancelled() }}
         run: |
+          failed=0; gh() { if [ "$1 $3" = "issue 11" ]; then echo "made to fail"; return 1; fi; command gh "$@"; }
           for label in needs-info needs-triage; do
             numbers=$(gh api --paginate "repos/$GH_REPO/issues?state=closed&labels=$label" --jq '.[] | select(.pull_request | not) | .number')
             for number in $numbers; do
-              gh issue edit "$number" --remove-label "$label"
+              gh issue edit "$number" --remove-label "$label" || failed=1
             done
           done
+          exit "$failed"
