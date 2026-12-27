@@ -40,7 +40,7 @@ jobs:
         id: guide
         continue-on-error: true
         run: |
-          url=$(gh api "repos/$GH_REPO/community/profile" --jq '.files.contributing.html_url // empty')
+          url=$(gh api "repos/$GH_REPO/community/no-such-page" --jq '.files.contributing.html_url // empty')
           echo "url=$url" >> "$GITHUB_OUTPUT"
 
       - name: Handle replies and close quiet issues
